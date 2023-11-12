@@ -6,14 +6,13 @@
 int main(int argc, char** argv)
 {
     HRESULT hr = 0;
-    const char* unmute = "0";
     if (argc < 2)
     {   
         std::cout << "need an argument to set mute - 0 or 1\n";
         return 0;
     }
     
-    bool bState = strncmp(argv[1], unmute, 1);
+    bool bState = strncmp(argv[1], "0", 1);
     const CLSID CLSID_MMDeviceEnumerator = __uuidof(MMDeviceEnumerator);
     const IID IID_IMMDeviceEnumerator = __uuidof(IMMDeviceEnumerator);
     const IID IID_IAudioEndpointVolume = __uuidof(IAudioEndpointVolume);
