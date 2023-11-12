@@ -5,7 +5,11 @@
 
 int PrintDeviceName(IMMDevice* poDevice_p)
 {
-    HRESULT hr = 0;
+    if (!poDevice_p)
+    {
+        return E_POINTER;
+    }
+    HRESULT hr = S_OK;
     IPropertyStore *pProps = NULL;
     hr = poDevice_p->OpenPropertyStore(STGM_READ, &pProps);
     PROPVARIANT varName;
