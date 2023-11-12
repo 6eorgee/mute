@@ -3,13 +3,29 @@
 #include "endpointvolume.h"
 #include "functiondiscoverykeys.h"
 
-int main(int argc, char** argv)
+int PrintDeviceName(IMMDevice* poDevice_p)
 {
     HRESULT hr = 0;
+    IPropertyStore *pProps = NULL;
+    hr = poDevice_p->OpenPropertyStore(STGM_READ, &pProps);
+    PROPVARIANT varName;
+    PropVariantInit(&varName);
+    hr = pProps->GetValue(PKEY_Device_FriendlyName, &varName);
+    if (varName.vt != VT_EMPTY)
+    {
+        std::wcout << varName.pwszVal << std::endl;
+    }
+    PropVariantClear(&varName);
+    return hr;
+}
+
+int main(int argc, char** argv)
+{
+    HRESULT hr = S_OK;
     if (argc < 2)
     {   
         std::cout << "need an argument to set mute - 0 or 1\n";
-        return 0;
+        return hr;
     }
     
     bool bState = strncmp(argv[1], "0", 1);
@@ -27,17 +43,7 @@ int main(int argc, char** argv)
     hr = pDevice->Activate(IID_IAudioEndpointVolume, CLSCTX_ALL, NULL, (void**)&pVol);
     hr = pVol->SetMute(bState , NULL);
 
-    // print endpoint's name
-    // IPropertyStore *pProps = NULL;
-    // hr = pDevice->OpenPropertyStore(STGM_READ, &pProps);
-    // PROPVARIANT varName;
-    // PropVariantInit(&varName);
-    // hr = pProps->GetValue(PKEY_Device_FriendlyName, &varName);
-    // if (varName.vt != VT_EMPTY)
-    // {
-    //     std::wcout << varName.pwszVal << std::endl;
-    // }
-    // PropVariantClear(&varName);
+    // PrintDeviceName(pDevice);
 
     pVol->Release();
     pDevice->Release();
@@ -49,5 +55,5 @@ int main(int argc, char** argv)
 
     CoUninitialize();
 
-    return 0;
+    return hr;
 }
