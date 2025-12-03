@@ -9,27 +9,32 @@ int PrintDeviceName(IMMDevice* poDevice_p)
     {
         return E_POINTER;
     }
-    HRESULT hr = S_OK;
-    IPropertyStore *pProps = NULL;
-    hr = poDevice_p->OpenPropertyStore(STGM_READ, &pProps);
-    PROPVARIANT varName;
-    PropVariantInit(&varName);
-    hr = pProps->GetValue(PKEY_Device_FriendlyName, &varName);
-    if (varName.vt != VT_EMPTY)
+    HRESULT lResult = S_OK;
+    IPropertyStore* pProps = nullptr;
+    lResult = poDevice_p->OpenPropertyStore(STGM_READ, &pProps);
+    PROPVARIANT oVarName;
+    PropVariantInit(&oVarName);
+    lResult = pProps->GetValue(PKEY_Device_FriendlyName, &oVarName);
+    if (oVarName.vt != VT_EMPTY)
     {
-        std::wcout << varName.pwszVal << std::endl;
+        std::wcout << oVarName.pwszVal << std::endl;
     }
-    PropVariantClear(&varName);
-    return hr;
+    PropVariantClear(&oVarName);
+    return lResult;
 }
 
 int main(int argc, char** argv)
 {
-    HRESULT hr = S_OK;
+    HRESULT lResult = S_OK;
     if (argc < 2)
     {   
-        std::cout << "need an argument to set mute - 0 or 1\n";
-        return hr;
+        std::cout << "Usage:\n\tmute 0\t\t- unnmute\n\tmute 1\t\t- mute" << std::endl;
+        return lResult;
+    }
+    if (strnlen(argv[1], 2) > 1 || argv[1][0] < '0' || argv[1][0] > '1')
+    {
+        std::cout << "Bad argument, see usage" << std::endl;
+        return lResult;
     }
     
     bool bState = strncmp(argv[1], "0", 1);
@@ -41,11 +46,11 @@ int main(int argc, char** argv)
     IMMDevice* pDevice = nullptr;
     IAudioEndpointVolume* pVol = nullptr;
 
-    hr = CoInitialize(nullptr);
-    hr = CoCreateInstance(CLSID_MMDeviceEnumerator, NULL, CLSCTX_ALL, IID_IMMDeviceEnumerator, (void**)&pEnumerator);
-    hr = pEnumerator->GetDefaultAudioEndpoint(EDataFlow::eRender, ERole::eMultimedia, &pDevice);
-    hr = pDevice->Activate(IID_IAudioEndpointVolume, CLSCTX_ALL, NULL, (void**)&pVol);
-    hr = pVol->SetMute(bState , NULL);
+    lResult = CoInitialize(nullptr);
+    lResult = CoCreateInstance(CLSID_MMDeviceEnumerator, nullptr, CLSCTX_ALL, IID_IMMDeviceEnumerator, reinterpret_cast<void**>(&pEnumerator));
+    lResult = pEnumerator->GetDefaultAudioEndpoint(EDataFlow::eRender, ERole::eMultimedia, &pDevice);
+    lResult = pDevice->Activate(IID_IAudioEndpointVolume, CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&pVol));
+    lResult = pVol->SetMute(bState , nullptr);
 
     // PrintDeviceName(pDevice);
 
@@ -59,5 +64,5 @@ int main(int argc, char** argv)
 
     CoUninitialize();
 
-    return hr;
+    return lResult;
 }
